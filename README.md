@@ -4,7 +4,9 @@ CampusCare AI is a React, TypeScript, and Vite student support companion adapted
 
 ## Project status
 
-The repository contains the React/Vite frontend, a Python Lambda handler, AWS SAM deployment template, unit tests, and a local HTTP adapter that can serve the built frontend and API from one process. The Render Blueprint is configured for a public demo using explicitly labeled sample responses. A public deployment is not complete until the repository is connected to a Render account and the service reports healthy. Amazon Bedrock remains implemented but is not enabled in the public demo configuration.
+Live AWS website: **https://d3thkwn43ywr4g.cloudfront.net** (verified 7 December 2026).
+
+The Singapore deployment uses CloudFront/private S3, API Gateway, Python 3.12 Lambda and real Amazon Bedrock Converse with `apac.amazon.nova-micro-v1:0`, `USE_MOCK=false`. All five AI routes, real browser interaction and mobile viewport checks passed. See [deployment evidence](submission/DEPLOYMENT_STATUS.md) and [public URL](submission/PUBLIC_URL.txt). The Innovation Sandbox lease/budget governs availability. A separate physical-device/network check remains manual. The optional Render Blueprint remains a Mock demonstration.
 
 ## Run locally
 
@@ -24,7 +26,7 @@ USE_MOCK=true CORS_ORIGIN=http://localhost:5173 python backend/local_api.py
 
 Open `http://localhost:5173`. The adapter invokes the existing Lambda handler without changing it and sets the local CORS origin. Demo output is marked with `mock: true` and by the frontend banner. To test a real Bedrock response locally, configure the normal boto3 credentials and an enabled `BEDROCK_MODEL_ID` in the backend process, and set `USE_MOCK=false`; never put AWS credentials in frontend variables.
 
-The backend uses demo responses when `USE_MOCK=true` or `BEDROCK_MODEL_ID` is blank. To use Bedrock, set `BEDROCK_MODEL_ID` to a model actually enabled in your AWS account and region, set `USE_MOCK=false`, and give the Lambda role the required Bedrock invoke permission. AWS credentials are obtained through the normal boto3 credential chain and are never bundled into the browser.
+The backend uses demo responses only when `USE_MOCK=true`. Missing `BEDROCK_MODEL_ID` in real mode returns HTTP 503. To use Bedrock, set `BEDROCK_MODEL_ID` to a model actually enabled in your AWS account and region, set `USE_MOCK=false`, and give the Lambda role the required Bedrock invoke permission. AWS credentials are obtained through the normal boto3 credential chain and are never bundled into the browser.
 
 ## Test and build
 
@@ -35,6 +37,8 @@ npm run build
 ```
 
 ## AWS deployment
+
+For Windows temporary credentials, actual permission probes, existing LabRole support, and HTTPS verification, see [Learner Lab continuation](docs/LEARNER_LAB.md).
 
 The SAM template deploys an API Gateway REST API, one Python Lambda handling five routes, a private S3 bucket, and a CloudFront HTTPS distribution. It remains available for AWS deployment; no AWS settings or credentials are included in the Render demo setup.
 
@@ -49,7 +53,7 @@ sam build --template-file template.yaml
 sam deploy --guided
 ```
 
-Supply a verified model ID only after checking account access. If no model is supplied, sample responses are returned with `mock: true` and the UI displays a demo-mode badge. No cloud resources have been created from this workspace.
+Supply a verified model ID only after checking account access. If no model is supplied in real mode, the API returns HTTP 503. Sample responses require `USE_MOCK=true` and display a demo-mode badge. The campuscare-ai stack has been deployed successfully in ap-southeast-1.
 
 Build the frontend with its deployed API URL, then upload `dist/` to the bucket output by SAM and invalidate CloudFront:
 

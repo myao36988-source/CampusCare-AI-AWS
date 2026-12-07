@@ -1,0 +1,15 @@
+{
+  "status": "CREATE_COMPLETE",
+  "region": "ap-southeast-1",
+  "public_website": "https://d3thkwn43ywr4g.cloudfront.net",
+  "public_api": "https://cklaizcbu8.execute-api.ap-southeast-1.amazonaws.com/prod",
+  "services_deployed": [
+    "Lambda",
+    "API Gateway",
+    "private S3",
+    "CloudFront",
+    "IAM execution role",
+    "Origin Access Control"
+  ],
+  "note": "AWS account identifiers, resource ARNs and private infrastructure identifiers are omitted from the public repository. Full deployment evidence is retained in the local submission package."
+}

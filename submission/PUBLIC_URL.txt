@@ -1,5 +1,2 @@
-STATUS: PENDING — no Render service has been created, so no public URL exists yet.
-
-Deployment platform: Render free web service (configured in render.yaml).
-Required authorization: sign in to Render with GitHub and authorize access to myao36988-source/CampusCare-AI-AWS, then create the Blueprint from branch feature/campuscare-ai.
-After the service deploys, replace this file with the verified HTTPS application URL and health/API verification date.
+https://d3thkwn43ywr4g.cloudfront.net
+Verified HTTPS and five real-mode API paths: 2026-12-07T12:46:50.237103+00:00

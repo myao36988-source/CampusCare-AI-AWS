@@ -1,0 +1,64 @@
+{
+  "time": "2026-12-07T12:40:27.050014+00:00",
+  "region": "ap-southeast-1",
+  "checks": {
+    "sts": {
+      "status": "PASS",
+      "request_id": "d488689f-0a47-4b40-82e2-531a512a644f"
+    },
+    "bedrock_catalog": {
+      "status": "PASS",
+      "request_id": "9c97bce2-801b-4c6c-8d0a-31a191354221"
+    },
+    "cloudformation_list": {
+      "status": "PASS",
+      "request_id": "74871d51-12a6-487d-8b27-df28b1f7c9de"
+    },
+    "lambda_list": {
+      "status": "PASS",
+      "request_id": "7013f922-354f-4617-babb-be49135e644f"
+    },
+    "api_gateway_list": {
+      "status": "PASS",
+      "request_id": "8f82becf-cd8f-4be8-9898-fcc6985b80ad"
+    },
+    "s3_list": {
+      "status": "PASS",
+      "request_id": "RG2BN72NWSE31PXN"
+    },
+    "cloudfront_list": {
+      "status": "PASS",
+      "request_id": "9ab997e9-ed36-4ae7-b643-30a3ff4c2e5c"
+    },
+    "lab_role_read": {
+      "status": "NOT_PRESENT",
+      "code": "NoSuchEntity",
+      "note": "Optional Learner Lab role is absent in Innovation Sandbox. Stack created its own execution role successfully."
+    },
+    "real_converse": {
+      "status": "PASS",
+      "request_id": "0cfa862f-cda5-447a-a7c7-9ab752103203",
+      "model_id": "apac.amazon.nova-micro-v1:0",
+      "usage": {
+        "inputTokens": 31,
+        "outputTokens": 180,
+        "totalTokens": 211
+      },
+      "response": {
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "text": "Sure, here's a practical study plan for the next few evenings leading up to your chemistry exam on Friday:\n\n**Monday Evening (30 minutes):**\n- Focus on **reviewing basic concepts** such as atomic structure, periodic table trends, and chemical bonding. Use flashcards or a summary sheet to reinforce these ideas.\n\n**Tuesday Evening (30 minutes):**\n- Dive into **chemical reactions**\u2014focus on types of reactions (synthesis, decomposition, single replacement, double replacement, combustion), balancing equations, and reaction rates. Use online quizzes to test your understanding.\n\n**Wednesday Evening (30 minutes):**\n- Study **thermodynamics and thermochemistry**\u2014understand concepts like enthalpy, entropy, Gibbs free energy, and the laws of thermodynamics. Work through example problems to apply these concepts.\n\n**Thursday Evening (30 minutes):**\n- Concentrate on **chemical equilibrium**\u2014study equilibrium constants"
+            }
+          ]
+        }
+      },
+      "stop_reason": "max_tokens"
+    }
+  },
+  "model_candidates_not_verified": [
+    "anthropic.claude-sonnet-5"
+  ],
+  "limitation": "List/Get success does not establish Create/PassRole permissions. Deployment and website tests remain required. A model catalog listing does not prove invocation access."
+}

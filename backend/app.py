@@ -6,6 +6,7 @@ import logging
 
 import boto3
 from botocore.exceptions import BotoCoreError, ClientError
+from botocore.config import Config
 
 logger = logging.getLogger()
 logger.setLevel(logging.ERROR)
@@ -68,9 +69,12 @@ def call_bedrock(route, data):
     else:
         messages = [{"role":"user", "content":[{"text":PROMPTS[route] + "\n\n" + context}]}]
         prompt = SYSTEM
-    client = boto3.client("bedrock-runtime", region_name=os.environ.get("AWS_REGION", "ap-southeast-5"))
+    client = boto3.client("bedrock-runtime", region_name=os.environ.get("BEDROCK_REGION") or os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION"), config=Config(connect_timeout=3, read_timeout=18, retries={"total_max_attempts":1}))
     result = client.converse(modelId=os.environ["BEDROCK_MODEL_ID"], system=[{"text":prompt}], messages=messages, inferenceConfig={"maxTokens":500, "temperature":0.4})
-    return "".join(part.get("text", "") for part in result["output"]["message"]["content"])
+    text = "".join(part.get("text", "") for part in result["output"]["message"]["content"]).strip()
+    if not text:
+        raise BotoCoreError()
+    return text
 
 def handler(event, _context):
     if event.get("httpMethod") == "OPTIONS": return reply(200, {})
@@ -94,10 +98,12 @@ def handler(event, _context):
             crisis_text = " ".join((data["problem"], data["academic"], data["context"], prior_user_context, data["message"]))
             if CRISIS.search(crisis_text): return reply(200, {"response":IMMEDIATE, "mock":False, "safety":True})
         elif CRISIS.search(" ".join((data["problem"], data["academic"], data["context"]))): return reply(200, {"response":IMMEDIATE, "level":"High", "mock":False, "safety":True})
-        if os.environ.get("USE_MOCK", "false").lower() == "true" or not os.environ.get("BEDROCK_MODEL_ID"):
+        if os.environ.get("USE_MOCK", "false").lower() == "true":
             response = mock_answer(route, data)
             return reply(200, {"response":response, "mock":True})
-        return reply(200, {"response":call_bedrock(route, data), "mock":False})
+        if not os.environ.get("BEDROCK_MODEL_ID", "").strip():
+            return reply(503, {"error":"AI service is not configured. BEDROCK_MODEL_ID is required when demo mode is disabled."})
+        return reply(200, {"response":call_bedrock(route, data), "mock":False, "provider":"amazon-bedrock"})
     except (ValueError, json.JSONDecodeError) as exc: return reply(400, {"error":str(exc)})
     except (ClientError, BotoCoreError):
         logger.exception("Bedrock request failed")

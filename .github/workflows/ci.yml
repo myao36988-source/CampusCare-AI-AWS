@@ -47,12 +47,19 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s backend -p 'test_*.py'
       - run: sam build --template-file template.yaml
-      - run: sam deploy --stack-name campuscare-ai --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --parameter-overrides BedrockModelId="${{ vars.BEDROCK_MODEL_ID }}" BedrockModelArn="${{ vars.BEDROCK_MODEL_ARN }}" UseMock="${{ vars.USE_MOCK || 'false' }}"
+      - name: Deploy stack
+        env:
+          MODEL_ID: ${{ vars.BEDROCK_MODEL_ID }}
+          MODEL_ARN: ${{ vars.BEDROCK_MODEL_ARN }}
+          ADDITIONAL_MODEL_ARNS: ${{ vars.BEDROCK_ADDITIONAL_MODEL_ARNS }}
+          EXECUTION_ROLE: ${{ vars.EXISTING_LAMBDA_ROLE_ARN }}
+          USE_MOCK: ${{ vars.USE_MOCK || 'false' }}
+        run: sam deploy --stack-name campuscare-ai --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --parameter-overrides "BedrockModelId=$MODEL_ID" "BedrockModelArn=$MODEL_ARN" "BedrockAdditionalModelArns=$ADDITIONAL_MODEL_ARNS" "ExistingLambdaRoleArn=$EXECUTION_ROLE" "UseMock=$USE_MOCK"
       - name: Read deployment outputs
         run: |
-          echo "API_URL=$(aws cloudformation describe-stacks --stack-name campuscare-ai --query \"Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue | [0]\" --output text)" >> "$GITHUB_ENV"
-          echo "FRONTEND_BUCKET=$(aws cloudformation describe-stacks --stack-name campuscare-ai --query \"Stacks[0].Outputs[?OutputKey=='FrontendBucket'].OutputValue | [0]\" --output text)" >> "$GITHUB_ENV"
-          echo "DISTRIBUTION_ID=$(aws cloudformation describe-stacks --stack-name campuscare-ai --query \"Stacks[0].Outputs[?OutputKey=='DistributionId'].OutputValue | [0]\" --output text)" >> "$GITHUB_ENV"
+          echo "API_URL=$(aws cloudformation describe-stacks --stack-name campuscare-ai --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue | [0]" --output text)" >> "$GITHUB_ENV"
+          echo "FRONTEND_BUCKET=$(aws cloudformation describe-stacks --stack-name campuscare-ai --query "Stacks[0].Outputs[?OutputKey=='FrontendBucket'].OutputValue | [0]" --output text)" >> "$GITHUB_ENV"
+          echo "DISTRIBUTION_ID=$(aws cloudformation describe-stacks --stack-name campuscare-ai --query "Stacks[0].Outputs[?OutputKey=='DistributionId'].OutputValue | [0]" --output text)" >> "$GITHUB_ENV"
       - name: Build frontend
         run: VITE_API_BASE_URL="$API_URL" npm run build
       - name: Publish frontend

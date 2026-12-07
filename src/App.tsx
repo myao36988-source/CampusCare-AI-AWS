@@ -29,7 +29,7 @@ export default function App() {
   async function sendChat(e: FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault(); if(!chat.trim()||chatBusy)return;
     const next: ChatMessage[]=[...messages,{role:'user',content:chat.trim()}]; setMessages(next);setChat('');setChatBusy(true);setError('');
-    try { const res=await fetch(`${API}/api/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:chat.trim(),history:messages,problem,academic,context})});
+    try { const res=await fetch(`${API}/api/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:chat.trim(),history:messages.slice(-12),problem,academic,context})});
       const data: ApiResponse=await res.json();if(!res.ok)throw new Error(data.error||'Chat is temporarily unavailable.');setMessages(v=>[...v,{role:'assistant',content:data.response||''}]);setMock(Boolean(data.mock));
     }catch(e: unknown){const message=e instanceof Error?e.message:'Something went wrong. Please try again.';setError(message==='Failed to fetch'?'CampusCare could not reach its service. Check the API URL and try again.':message)} finally{setChatBusy(false)}
   }

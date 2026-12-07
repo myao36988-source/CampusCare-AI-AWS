@@ -1,0 +1,83 @@
+{
+  "time": "2026-12-07T12:46:50.237103+00:00",
+  "site": "https://d3thkwn43ywr4g.cloudfront.net",
+  "api": "https://cklaizcbu8.execute-api.ap-southeast-1.amazonaws.com/prod",
+  "checks": [
+    {
+      "frontend": "PASS"
+    },
+    {
+      "route": "severity",
+      "input": {
+        "problem": "Chemistry exam Friday",
+        "academic": "30 minutes each evening"
+      },
+      "response": {
+        "response": "Severity Level: Medium  \nWhy: It sounds like you're feeling stressed about your upcoming chemistry exam and have been studying hard. It's understandable to feel anxious. Immediate Next Step: Take a short break to recharge. Try a quick walk or some deep breathing exercises.",
+        "mock": false,
+        "provider": "amazon-bedrock"
+      }
+    },
+    {
+      "route": "weekly-plan",
+      "input": {
+        "problem": "Chemistry exam Friday",
+        "academic": "30 minutes each evening"
+      },
+      "response": {
+        "response": "Here\u2019s a balanced weekly study plan for your Chemistry exam:\n\n**Monday-Thursday:**  \n* 3:00-3:30 PM: Chemistry review  \n* 4:00-4:30 PM: Break  \n* 4:30-5:00 PM: Study notes or practice problems  \n\n**Friday:**  \n* 3:00-4:00 PM: Chemistry review  \n* 4:30-5:00 PM: Light review or rest  \n\n**Weekend:**  \n* Rest and recharge. Use any free time for light reading or practice.  \n\n**Tips:**  \n- Prioritize key topics.  \n- Use short breaks to stay fresh.  \n- Stay hydrated and take care of your well-being.\n\nFollow-up: How do you feel about your current study schedule?",
+        "mock": false,
+        "provider": "amazon-bedrock"
+      }
+    },
+    {
+      "route": "advice",
+      "input": {
+        "problem": "Chemistry exam Friday",
+        "academic": "30 minutes each evening"
+      },
+      "response": {
+        "response": "You're not alone \u2014 here's how to move forward: It's completely normal to feel stressed about your upcoming chemistry exam. Step 1: Take a deep breath and acknowledge your efforts studying each evening. Step 2: If you feel overwhelmed, pause for a moment and write down what\u2019s on your mind. Step 3: Reach out to your university\u2019s counselling services or academic advisor for tailored support. Step 4: Incorporate short breaks into your study routine to recharge. You\u2019ve got this! Remember, it\u2019s okay to seek help and take care of yourself.",
+        "mock": false,
+        "provider": "amazon-bedrock"
+      }
+    },
+    {
+      "route": "advice",
+      "input": {
+        "problem": "History essay due Tuesday",
+        "academic": "Two hours on Sunday"
+      },
+      "response": {
+        "response": "You're not alone \u2014 here's how to move forward: It's understandable to feel overwhelmed with a history essay due soon. Step 1 urgent action: Take a short break to clear your mind. Step 2 next priority: Break your essay into manageable parts. Step 3 support/resource: Reach out to your professor for guidance or extension if needed. Step 4 self-care: Schedule a brief walk or a few minutes of deep breathing. You\u2019ve got this; you\u2019re capable and supported. Remember, your university\u2019s counseling services are there for you if you need more help.",
+        "mock": false,
+        "provider": "amazon-bedrock"
+      }
+    },
+    {
+      "route": "resources",
+      "input": {
+        "problem": "Chemistry exam Friday",
+        "academic": "30 minutes each evening"
+      },
+      "response": {
+        "response": "It's understandable to feel anxious about an upcoming exam, especially with a tight study schedule. Here are some general support resources that might help you manage your stress and prepare effectively:\n\n1. **University Counselling/Student Support**: Your university likely offers counselling services to help students with academic, personal, or mental health concerns. To find verified contacts, check your university's official website under the student services or counselling section.\n\n2. **Campus Security**: If you need immediate safety support or have concerns about your environment, campus security can provide assistance. Look for security office contact information on your university's website or ask a campus staff member for help.\n\n3. **Peer Support**: Sometimes talking to someone who understands can make a big difference. Look for study groups, academic clubs, or peer mentoring programs on campus. These can offer both academic help and emotional support.\n\n4. **Local Emergency Services**: In case of an immediate crisis, contact local emergency services. Emergency numbers vary by location, but you can often find the most urgent numbers by searching \"emergency services near me\" or checking your local government\u2019s website.\n\nTo locate verified local contacts:\n- Check your university\u2019s official website for internal resources and emergency contacts.\n- Look for a directory or contact list on your campus\u2019s student services page.\n- Ask a campus staff member or fellow student for help finding accurate information.\n\nRemember, it's okay to reach out for help when you need it. How can I assist you further today?",
+        "mock": false,
+        "provider": "amazon-bedrock"
+      }
+    },
+    {
+      "route": "chat",
+      "input": {
+        "problem": "Chemistry exam Friday",
+        "academic": "30 minutes each evening"
+      },
+      "response": {
+        "response": "It's great that you're dedicating time each evening to study for your chemistry exam! Choosing a revision task can be overwhelming, but starting with a manageable section can help build momentum. \n\n**Next Steps:**\n\n1. **Prioritize Topics:** Look over your syllabus or course notes and identify the topics that you find most challenging or least familiar.\n2. **Start Small:** Choose a section that you can cover in about 30 minutes. It could be a specific chapter, a set of formulas, or a practice problem set.\n3. **Practice Questions:** If possible, focus on practice questions related to that section to apply what you've learned.\n\n**Follow-up Question:** What topic do you feel most uncertain about in your chemistry course?\n\nFor additional support, your university's official counselling or student services can provide personalized guidance and resources.",
+        "mock": false,
+        "provider": "amazon-bedrock"
+      }
+    }
+  ],
+  "limitation": "HTTP checks do not replace browser interaction, a separate-device test, or direct AWS Converse request evidence."
+}

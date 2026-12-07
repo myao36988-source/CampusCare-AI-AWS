@@ -1,64 +1,54 @@
-# CampusCare AI AWS — Final implementation report
+# CampusCare AI — verified AWS deployment
 
-## Project overview
+Verified 7 December 2026 (Asia/Shanghai). This report supersedes previous pending-deployment reports.
 
-CampusCare AI is a student support companion that preserves the PartyRock concept: students can describe a challenge and receive an urgency check, manageable study plan, practical advice, general support-resource guidance, or an empathetic chat. It is not a clinical service and does not diagnose.
+## Public website
 
-## Architecture
+https://d3thkwn43ywr4g.cloudfront.net
 
-The React/TypeScript/Vite browser client calls five API Gateway REST paths handled by a Python 3.12 Lambda. The Lambda uses Amazon Bedrock Converse when a verified model ID is configured; otherwise it uses explicitly marked sample responses. SAM defines a private S3 origin and CloudFront HTTPS distribution with Origin Access Control. Messages are handled in memory and are not persisted by the application.
+API: https://cklaizcbu8.execute-api.ap-southeast-1.amazonaws.com/prod
+AWS region: ap-southeast-1 (Singapore). Stack: campuscare-ai, CREATE_COMPLETE.
 
-## Eight original feature areas
+## What actually runs
 
-| Feature | Implementation | Verification |
-|---|---|---|
-| Welcome, purpose, and disclaimer | CampusCare branded landing page and non-clinical safety disclaimer | IMPLEMENTED, NOT VERIFIED in browser |
-| Student problem check-in | Required primary concern input with a 4,000-character bound | IMPLEMENTED; backend validation tested |
-| Optional academic and personal context | Separate optional form fields with bounds | IMPLEMENTED, NOT VERIFIED in browser |
-| Severity detection | Low/Medium/High response prompt and deterministic urgent-risk path | Mock route and urgent-risk handling tested; real AI unverified |
-| Weekly study plan | Weekday plan prompt with realistic blocks and breaks | Mock route tested; real AI unverified |
-| Personalized advice | Four-step supportive advice prompt | Mock route tested; real AI unverified |
-| Safety and campus resources | Generic verified-source guidance, no fabricated numbers or campus contacts | Mock route tested; institution-specific contacts unavailable |
-| Crisis support chat | Contextual history request, bounded conversation, urgent-risk path | Mock chat tested; browser and real AI unverified |
+React + TypeScript + Vite is hosted in a private S3 bucket behind CloudFront HTTPS with Origin Access Control. API Gateway invokes the Python 3.12 Lambda. Lambda invokes Amazon Bedrock Converse using apac.amazon.nova-micro-v1:0 with USE_MOCK=false and its own scoped execution role. No browser AWS credentials are used. Local temporary credentials were used for deployment only.
 
-## Backend and frontend
+The frontend, check-in, study plan, personalized advice, support resources and chat were preserved. Fixes remove implicit Mock fallback, reject empty model output, limit SDK timeouts and outgoing chat history, support existing roles/inference-profile ARNs, and repair deployment workflow quoting. Dependency versions were retained.
 
-Backend routes: `POST /api/severity`, `/api/weekly-plan`, `/api/advice`, `/api/resources`, and `/api/chat`. Validation bounds text, checks required fields, validates history, handles unknown paths, returns clear errors, and keeps message bodies out of application logs. Bedrock failures return an error instead of fake fallback output.
+## Real Bedrock evidence
 
-The frontend provides a responsive TypeScript single-page interface with support cards, response display, chat, loading states, field validation, connection errors, privacy notice, and a visible demo-mode badge when the backend response declares mock mode. Node/npm was not installed in the provided environment, so neither TypeScript checking nor an actual Vite build could be run here.
+Direct Converse request ID: 0cfa862f-cda5-447a-a7c7-9ab752103203.
+Model: apac.amazon.nova-micro-v1:0. Input tokens: 31; output tokens: 180; total: 211. It generated a chemistry revision plan from synthetic Friday-exam/30-minute-evening context. This short probe stopped at its token limit and is invocation evidence, not a complete final plan.
 
-## AWS and security
+The deployed website subsequently generated successful live responses for all five features. Two distinct academic scenarios returned different personalized advice. Public API responses and a real browser confirmed mock=false and provider=amazon-bedrock. Independent AWS request evidence and deployed Lambda configuration corroborate those markers.
 
-The SAM template contains API Gateway, Lambda, private S3, CloudFront, scoped `bedrock:InvokeModel` permission, environment configuration, CORS scoped to the CloudFront distribution, and HTTPS redirect. The IAM resource is the configured model ARN (or a foundation-model ARN built from the configured ID). No AWS credentials are present in source. The current code does not add authentication, throttling/WAF, persistent storage, or compliance certification. Keyword safety detection is incomplete and must not be treated as a crisis-monitoring system.
+## Checks completed
 
-## Test results
+- TypeScript and Vite production build: PASS, frontend compiled with deployed API URL.
+- Backend unit tests: 14 PASS, including Python 3.12.10. Unit tests use substitutes and are not counted as live AWS evidence.
+- SAM validate --lint and SAM build: PASS.
+- CloudFormation deployment: CREATE_COMPLETE; Lambda, API Gateway, IAM execution role, private S3, CloudFront and OAC created successfully.
+- HTTPS frontend, CORS and five real-mode API paths: PASS.
+- Browser: all four feature cards plus chat passed in Chromium; no page errors or Mock banner.
+- Mobile viewport 390x844: no horizontal overflow; screenshot captured. This is viewport simulation, not a separate physical phone.
+- Production malformed JSON, missing input, oversized input and excessive chat history: correctly returned HTTP 400.
+- Production deterministic immediate-risk safeguard: PASS. This response is explicitly safety=true and is NOT claimed as generated Bedrock content.
+- OPTIONS preflight: HTTP 200. Private S3 public-access block: all four flags true.
 
-| Command | Result | Scope |
-|---|---|---|
-| `PYTHONPYCACHEPREFIX=/tmp/campuscare-pycache python3 -m py_compile backend/app.py backend/test_app.py` | PASS | Python syntax compilation |
-| `python3 -m unittest discover -s backend -p 'test_*.py'` | PASS, 11 tests | Mock routes, chat contract, malformed JSON, input/history validation, unknown route, urgent-risk checks across fields/history, Bedrock failure handling |
-| Ruby Psych YAML parse of `template.yaml` and `.github/workflows/ci.yml` | PASS | YAML syntax only; does not replace SAM validation |
-| `npm install --ignore-scripts --fetch-retries=0 --fetch-timeout=15000` | BLOCKED | The bundled npm CLI failed TLS verification for `registry.npmjs.org` (`UNABLE_TO_VERIFY_LEAF_SIGNATURE`); package installation was not completed |
-| `npm run typecheck` | NOT RUN | Dependencies could not be installed |
-| `npm run build` | NOT RUN | Dependencies could not be installed, so the TypeScript/Vite build could not run |
-| `sam validate --lint` | NOT RUN | SAM CLI absent |
-| Real Bedrock test | BLOCKED | No AWS identity/model access verified |
-| AWS deploy / HTTPS check | BLOCKED | No AWS session/role available; no resources created |
-| AWS console model-catalog inspection | BLOCKED | The existing Bedrock console tab was signed out in `ap-southeast-1`; it could not retrieve the model list |
-| GitHub repository inspection | VERIFIED | Signed-in GitHub page confirmed the target repository was empty and owned by the user |
-| GitHub README commit | VERIFIED | A README-only commit was created on `main` through the signed-in browser |
-| GitHub source publication | BLOCKED | Local branch `codex/campuscare-complete` includes the remote README commit and full project, but Git push has no HTTPS credentials. Browser upload requires enabling Chrome's extension access to file URLs. The application source has not been published. |
+## Account restrictions and remaining checks
 
-The Python suite ran successfully with the available Python 3.9 runtime; AWS Lambda is configured for Python 3.12. Mock tests do not verify real Bedrock integration. The tests include a mocked Bedrock failure path but do not call AWS.
+This is Elite Academy Innovation Sandbox, not the standard Learner Lab. LabRole is absent and was not needed; the application execution role was successfully created. The direct anthropic.claude-sonnet-5 request returned AccessDeniedException with a message that it is unavailable for this account. Nova Micro is verified available. None of the services required for this deployment was blocked.
 
-## Installation and deployment
+A separate physical device/network access test remains for the user. The HTTPS site is public, but this report does not claim that manual test was performed. Sandbox expiry, budget enforcement or administrator cleanup can stop/delete the deployment; this is not permanent commercial hosting. Temporary local keys expire and must be refreshed for future deployment commands. Existing Lambda execution uses its AWS role rather than those local keys.
 
-See [installation instructions](docs/INSTALLATION.md) and [AWS deployment instructions](docs/DEPLOYMENT.md). CI validates pushes and pull requests. AWS deployment is a manual workflow action with an explicit opt-in because it provisions potentially billable resources.
+The site is a university prototype: no authentication, clinical certification, persistent student database or verified institution-specific phone directory is provided. Keyword safety detection has limits. Only synthetic concerns were used in captured tests. Bedrock outputs may contain plain-text Markdown or need further conversational refinement.
 
-## Deployment status and limitations
+## Submission files
 
-The source and deployment scaffold are implemented locally. No AWS resources were deployed, no public application URL exists, no real Bedrock response was verified, and no GitHub commit or push was made. The exact competition brief/deadline and university-specific support contacts were not available in the project workspace. The Node installation attempt failed because Homebrew's system directories are not writable. GitHub publishing still needs a working credential transport in this shell (or browser upload flow).
+PUBLIC_URL.txt contains the verified URL. AWS_PREFLIGHT.json contains direct AWS request evidence; the public AWS_DEPLOYMENT.json contains a sanitized deployment summary (full stack/resource identifiers remain only in the local submission package); PUBLIC_TESTS.json contains live synthetic responses; LIVE_VALIDATION.json contains boundary/safety/configuration checks; MODEL_ACCESS.json records the available and unavailable models. screenshots contains actual rendered homepage, personalized responses, chat and mobile-view screenshots plus browser-tests.json.
 
-## Final status
+Screenshots are actual website captures. They do not show the AWS console, address-bar chrome or a physical phone. If the teacher requires console screenshots, capture the successful campuscare-ai stack and Bedrock configuration manually while hiding credentials and personal information.
 
-**Overall: IMPLEMENTED LOCALLY; deployment and full source publication remain blocked.** The backend mock suite is verified. GitHub currently contains the README only; the application files remain in the local commit. Frontend behavior/build, AWS SAM validation, Bedrock access, cloud deployment, and public URL are not verified. No claim of production readiness or regulatory compliance is made.
+## Reproduce or update
+
+See docs/LEARNER_LAB.md and docs/DEPLOYMENT.md. Configure temporary credentials through scripts/configure_lab.py, then set AWS_SHARED_CREDENTIALS_FILE and AWS_PROFILE locally. Preserve the source branch feature/campuscare-ai and keep PR #2 open unless the team chooses to merge. No credentials belong in Git or submission files. Do not deploy the Render Blueprint as a substitute for AWS: its configuration remains explicitly Mock.

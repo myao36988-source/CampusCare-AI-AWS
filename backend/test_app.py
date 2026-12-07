@@ -31,6 +31,39 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(body["mock"])
 
+    def test_real_mode_requires_model_without_mock_fallback(self):
+        os.environ["USE_MOCK"] = "false"
+        with patch.object(app, "mock_answer", side_effect=AssertionError("must not mock")):
+            status, body = self.call("advice", {"problem":"Chemistry exam Friday"})
+        self.assertEqual(status, 503)
+        self.assertNotIn("mock", body)
+
+    def test_converse_receives_student_context(self):
+        from unittest.mock import Mock
+        client = Mock()
+        client.converse.return_value = {"output":{"message":{"content":[{"text":"Chemistry plan for Friday."}]}}}
+        os.environ["USE_MOCK"] = "false"
+        os.environ["BEDROCK_MODEL_ID"] = "test-model"
+        with patch.object(app.boto3, "client", return_value=client):
+            status, body = self.call("weekly-plan", {"problem":"Chemistry exam Friday", "academic":"30 minutes nightly"})
+        self.assertEqual(status, 200)
+        self.assertEqual(body["provider"], "amazon-bedrock")
+        request = client.converse.call_args.kwargs
+        self.assertEqual(request["modelId"], "test-model")
+        self.assertIn("Chemistry exam Friday", request["messages"][0]["content"][0]["text"])
+        self.assertIn("30 minutes nightly", request["messages"][0]["content"][0]["text"])
+
+    def test_empty_bedrock_response_is_failure(self):
+        from unittest.mock import Mock
+        client = Mock()
+        client.converse.return_value = {"output":{"message":{"content":[]}}}
+        os.environ["USE_MOCK"] = "false"
+        os.environ["BEDROCK_MODEL_ID"] = "test-model"
+        with patch.object(app.boto3, "client", return_value=client), patch.object(app.logger, "exception"):
+            status, body = self.call("advice", {"problem":"Chemistry exam Friday"})
+        self.assertEqual(status, 502)
+        self.assertNotIn("mock", body)
+
     def test_required_and_size_validation(self):
         self.assertEqual(self.call("severity", {"problem":" "})[0], 400)
         self.assertEqual(self.call("severity", {"problem":"x"*4001})[0], 400)

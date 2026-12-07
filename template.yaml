@@ -5,7 +5,7 @@ Parameters:
   BedrockModelId:
     Type: String
     Default: ''
-    Description: Verified model ID available to this account and region; blank enables explicit demo fallback.
+    Description: Verified model ID available to this account and region; required for real AI.
   BedrockModelArn:
     Type: String
     Default: ''
@@ -17,6 +17,14 @@ Parameters:
   FrontendBucketName:
     Type: String
     Default: ''
+  ExistingLambdaRoleArn:
+    Type: String
+    Default: ''
+    Description: Existing Lambda execution role (for example LabRole). Its trust, logs and Bedrock permissions must already be configured.
+  BedrockAdditionalModelArns:
+    Type: CommaDelimitedList
+    Default: ''
+    Description: Underlying foundation-model ARNs required by an inference profile; unused with an existing role.
 Globals:
   Function:
     Runtime: python3.12
@@ -41,11 +49,7 @@ Resources:
     Properties:
       CodeUri: backend/
       Handler: app.handler
-      Policies:
-        - Statement:
-            - Effect: Allow
-              Action: bedrock:InvokeModel
-              Resource: !If [HasBedrockModelArn, !Ref BedrockModelArn, !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}']
+      Role: !If [HasExistingRole, !Ref ExistingLambdaRoleArn, !GetAtt CampusCareExecutionRole.Arn]
       Events:
         Severity:
           Type: Api
@@ -62,6 +66,32 @@ Resources:
         Chat:
           Type: Api
           Properties: {RestApiId: !Ref CampusCareApi, Path: /api/chat, Method: post}
+  CampusCareExecutionRole:
+    Type: AWS::IAM::Role
+    Condition: NeedsManagedRole
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub 'arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole'
+      Policies:
+        - PolicyName: InvokeConfiguredBedrockModel
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !If [HasBedrockModelArn, !Ref BedrockModelArn, !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}']
+              - !If
+                - HasAdditionalModels
+                - Effect: Allow
+                  Action: bedrock:InvokeModel
+                  Resource: !Ref BedrockAdditionalModelArns
+                - !Ref 'AWS::NoValue'
   FrontendBucket:
     Type: AWS::S3::Bucket
     Properties:
@@ -115,6 +145,9 @@ Resources:
             Resource: !Sub '${FrontendBucket.Arn}/*'
             Condition: {StringEquals: {'AWS:SourceArn': !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${FrontendDistribution}'}}
 Conditions:
+  NeedsManagedRole: !Equals [!Ref ExistingLambdaRoleArn, '']
+  HasExistingRole: !Not [!Equals [!Ref ExistingLambdaRoleArn, '']]
+  HasAdditionalModels: !Not [!Equals [!Join ['', !Ref BedrockAdditionalModelArns], '']]
   HasBucketName: !Not [!Equals [!Ref FrontendBucketName, '']]
   HasBedrockModelArn: !Not [!Equals [!Ref BedrockModelArn, '']]
 Outputs:
