@@ -1,0 +1,72 @@
+{
+  "checks": [
+    {
+      "route": "advice",
+      "method": "POST",
+      "expected": 400,
+      "actual": 400,
+      "body": {
+        "error": "Problem is required."
+      }
+    },
+    {
+      "route": "advice",
+      "method": "POST",
+      "expected": 400,
+      "actual": 400,
+      "body": {
+        "error": "Problem must be 4000 characters or fewer."
+      }
+    },
+    {
+      "route": "chat",
+      "method": "POST",
+      "expected": 400,
+      "actual": 400,
+      "body": {
+        "error": "Chat history must contain at most 12 messages."
+      }
+    },
+    {
+      "route": "advice",
+      "method": "POST",
+      "expected": 400,
+      "actual": 400,
+      "body": {
+        "error": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      }
+    },
+    {
+      "route": "advice",
+      "method": "POST",
+      "expected": 200,
+      "actual": 200,
+      "body": {
+        "response": "It sounds like you may be in immediate danger. Please call your local emergency services now, or go to the nearest emergency department. If you can, move near a trusted person and tell them plainly that you need immediate help. I can stay with you while you reach out.",
+        "level": "High",
+        "mock": false,
+        "safety": true
+      }
+    },
+    {
+      "route": "advice",
+      "method": "OPTIONS",
+      "expected": 200,
+      "actual": 200,
+      "body": {}
+    }
+  ],
+  "s3_public_access_block": {
+    "BlockPublicAcls": true,
+    "IgnorePublicAcls": true,
+    "BlockPublicPolicy": true,
+    "RestrictPublicBuckets": true
+  },
+  "lambda": {
+    "runtime": "python3.12",
+    "state": "Active",
+    "model_id": "apac.amazon.nova-micro-v1:0",
+    "use_mock": "false"
+  },
+  "safety_note": "Safety response is a deterministic safeguard, not a Bedrock response."
+}

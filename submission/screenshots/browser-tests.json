@@ -1,0 +1,40 @@
+{
+  "time": "2026-12-07T12:47:14.593Z",
+  "site": "https://d3thkwn43ywr4g.cloudfront.net",
+  "browser": "Chromium headless",
+  "checks": [
+    {
+      "route": "/prod/api/severity",
+      "status": 200,
+      "mock": false,
+      "provider": "amazon-bedrock"
+    },
+    {
+      "route": "/prod/api/weekly-plan",
+      "status": 200,
+      "mock": false,
+      "provider": "amazon-bedrock"
+    },
+    {
+      "route": "/prod/api/advice",
+      "status": 200,
+      "mock": false,
+      "provider": "amazon-bedrock"
+    },
+    {
+      "route": "/prod/api/resources",
+      "status": 200,
+      "mock": false,
+      "provider": "amazon-bedrock"
+    },
+    {
+      "route": "/api/chat",
+      "status": 200,
+      "mock": false,
+      "provider": "amazon-bedrock"
+    }
+  ],
+  "mobileOverflow": false,
+  "errors": [],
+  "limitation": "Desktop and mobile viewports are tested on one computer; separate-device/network verification remains manual."
+}

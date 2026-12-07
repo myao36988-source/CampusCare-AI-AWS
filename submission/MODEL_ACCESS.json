@@ -1,0 +1,9 @@
+{
+  "region": "ap-southeast-1",
+  "available_and_invoked": "apac.amazon.nova-micro-v1:0",
+  "unavailable": {
+    "model": "anthropic.claude-sonnet-5",
+    "code": "AccessDeniedException",
+    "message": "anthropic.claude-sonnet-5 is not available for this account."
+  }
+}
