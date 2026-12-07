@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: campuscare-ai-demo
+    runtime: docker
+    plan: free
+    branch: feature/campuscare-ai
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: USE_MOCK
+        value: "true"
+      - key: LOCAL_API_HOST
+        value: "0.0.0.0"

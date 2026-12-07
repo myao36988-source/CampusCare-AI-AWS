@@ -2,13 +2,13 @@
 
 CampusCare AI is a React, TypeScript, and Vite student support companion adapted from the PartyRock concept. It offers a non-clinical urgency check, weekday study plan, practical advice, general support-resource guidance, and a contextual chat. It does not diagnose or replace qualified support.
 
-## Current project status
+## Project status
 
-The linked GitHub repository was confirmed empty before this implementation. A README was published there; the complete application is in the local Git commit and AWS SAM scaffold. The local Git push lacks shell credentials, and browser upload is awaiting approval for an extension permission required to read local files. A public deployment and real Bedrock call have not been verified. The competition brief has not been located. Demo responses are visibly labeled in the interface.
+The repository contains the React/Vite frontend, a Python Lambda handler, AWS SAM deployment template, unit tests, and a local HTTP adapter that can serve the built frontend and API from one process. The Render Blueprint is configured for a public demo using explicitly labeled sample responses. A public deployment is not complete until the repository is connected to a Render account and the service reports healthy. Amazon Bedrock remains implemented but is not enabled in the public demo configuration.
 
 ## Run locally
 
-Requirements: Node.js 22.12+ and Python 3.12+.
+Requirements: Node.js 22.12+ and Python 3.12+ (Python 3.9+ works for the handler tests).
 
 ```sh
 npm install
@@ -16,7 +16,13 @@ npm run typecheck
 npm run dev
 ```
 
-Configure `VITE_API_BASE_URL` to the API Gateway base URL (including `/prod`) in `.env.local`. For a local Lambda API, start it with SAM local API after building the template. Never put AWS credentials in frontend variables.
+In a second terminal, start the local web adapter:
+
+```sh
+USE_MOCK=true CORS_ORIGIN=http://localhost:5173 python backend/local_api.py
+```
+
+Open `http://localhost:5173`. The adapter invokes the existing Lambda handler without changing it and sets the local CORS origin. Demo output is marked with `mock: true` and by the frontend banner. To test a real Bedrock response locally, configure the normal boto3 credentials and an enabled `BEDROCK_MODEL_ID` in the backend process, and set `USE_MOCK=false`; never put AWS credentials in frontend variables.
 
 The backend uses demo responses when `USE_MOCK=true` or `BEDROCK_MODEL_ID` is blank. To use Bedrock, set `BEDROCK_MODEL_ID` to a model actually enabled in your AWS account and region, set `USE_MOCK=false`, and give the Lambda role the required Bedrock invoke permission. AWS credentials are obtained through the normal boto3 credential chain and are never bundled into the browser.
 
@@ -30,7 +36,13 @@ npm run build
 
 ## AWS deployment
 
-The SAM template deploys an API Gateway REST API, one Python Lambda handling five routes, a private S3 bucket, and a CloudFront HTTPS distribution. CloudFront and S3 availability, account quotas, region support, Bedrock model access, and sandbox restrictions must be confirmed in the target account before deployment. CORS is scoped to the CloudFront distribution created by the stack, and the Lambda Bedrock permission is scoped to the configured model ARN (or the foundation model ARN derived from its ID).
+The SAM template deploys an API Gateway REST API, one Python Lambda handling five routes, a private S3 bucket, and a CloudFront HTTPS distribution. It remains available for AWS deployment; no AWS settings or credentials are included in the Render demo setup.
+
+### Public demo deployment
+
+`Dockerfile` and `render.yaml` define one free Render web service that builds the Vite frontend and serves it with the Python adapter. The service uses the same origin for the page and API, sets `USE_MOCK=true`, does not need secrets, and exposes `/health` for health checks. Connect the repository and deploy the Blueprint from the `feature/campuscare-ai` branch. The first deployment creates the public URL; verify `/health` and the five API operations before sharing it.
+
+Render's free web services sleep after 15 minutes without traffic and can take about a minute to wake on the next request. They are suitable for a low-cost demonstration but do not provide always-on production availability. See [Render free service limits](https://render.com/docs/free).
 
 ```sh
 sam build --template-file template.yaml

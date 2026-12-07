@@ -1,5 +1,7 @@
 # AWS deployment
 
+For a no-AWS-resource public demo, use the Render Blueprint in `render.yaml`. It builds the frontend and serves the existing Python handler in explicitly marked mock mode from one HTTPS web service. The Render deployment still requires connecting this repository to a Render account. See [Render free service limits](https://render.com/docs/free) before selecting the free plan: the service sleeps after 15 idle minutes and cold-starts on the next request.
+
 ## Prerequisites
 
 1. An AWS account or Sandbox role permitted to create Lambda, API Gateway, CloudFormation, S3, CloudFront, IAM roles/policies and SAM deployment artifacts.

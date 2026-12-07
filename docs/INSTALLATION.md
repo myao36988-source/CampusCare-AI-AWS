@@ -8,23 +8,27 @@
 
 ## Frontend
 
-From the repository root:
+From the repository root, install dependencies and start Vite:
 
 ```sh
 npm install
-cp .env.example .env.local
 npm run typecheck
-npm run dev
+npm run dev -- --port 5173
 ```
 
-Set `VITE_API_BASE_URL` in `.env.local` to the API base URL, including the stage path such as `/prod`. For frontend-only development, the app will show a clear service connection error until the API is running.
+In another terminal, start the Python adapter for the existing Lambda handler:
+
+```sh
+USE_MOCK=true CORS_ORIGIN=http://localhost:5173 python backend/local_api.py
+```
+
+Open `http://localhost:5173`. The Vite dev server uses a relative API URL unless `VITE_API_BASE_URL` is set. The Python adapter defaults to `127.0.0.1:3000`, invokes the unchanged Lambda handler, and returns explicit mock responses when `USE_MOCK=true`.
 
 ## Backend tests and local API
 
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m unittest discover -s backend -p 'test_*.py'
-sam local start-api --template template.yaml --warm-containers EAGER
 ```
 
-To exercise the local API, set `USE_MOCK=true` on the local Lambda environment (for SAM, use an env JSON file supplied with `--env-vars`). Mock responses are examples only and carry `mock: true`; they do not test Bedrock.
+AWS SAM remains an optional way to emulate the Lambda resource. For everyday local work, use `python backend/local_api.py` and test `http://127.0.0.1:3000/health`. Mock responses carry `mock: true`; they do not test Bedrock.

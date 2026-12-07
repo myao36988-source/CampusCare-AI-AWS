@@ -1,0 +1,14 @@
+.git
+.github
+.pytest_cache
+.venv
+__pycache__
+node_modules
+dist
+work
+outputs
+submission
+.env
+.env.*
+!.env.example
+*.py[cod]
