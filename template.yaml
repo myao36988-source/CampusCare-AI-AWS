@@ -1,0 +1,130 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: CampusCare AI student support API and static frontend hosting
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: ''
+    Description: Verified model ID available to this account and region; blank enables explicit demo fallback.
+  BedrockModelArn:
+    Type: String
+    Default: ''
+    Description: Exact foundation model or inference profile ARN granted to the Lambda role.
+  UseMock:
+    Type: String
+    AllowedValues: ['true','false']
+    Default: 'false'
+  FrontendBucketName:
+    Type: String
+    Default: ''
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 25
+    MemorySize: 256
+    Environment:
+      Variables:
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        USE_MOCK: !Ref UseMock
+        CORS_ORIGIN: !Sub 'https://${FrontendDistribution.DomainName}'
+Resources:
+  CampusCareApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: prod
+      Cors:
+        AllowMethods: "'POST,OPTIONS'"
+        AllowHeaders: "'content-type'"
+        AllowOrigin: !Sub "'https://${FrontendDistribution.DomainName}'"
+  CampusCareFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: app.handler
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !If [HasBedrockModelArn, !Ref BedrockModelArn, !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}']
+      Events:
+        Severity:
+          Type: Api
+          Properties: {RestApiId: !Ref CampusCareApi, Path: /api/severity, Method: post}
+        Plan:
+          Type: Api
+          Properties: {RestApiId: !Ref CampusCareApi, Path: /api/weekly-plan, Method: post}
+        Advice:
+          Type: Api
+          Properties: {RestApiId: !Ref CampusCareApi, Path: /api/advice, Method: post}
+        Resources:
+          Type: Api
+          Properties: {RestApiId: !Ref CampusCareApi, Path: /api/resources, Method: post}
+        Chat:
+          Type: Api
+          Properties: {RestApiId: !Ref CampusCareApi, Path: /api/chat, Method: post}
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !If [HasBucketName, !Ref FrontendBucketName, !Ref 'AWS::NoValue']
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+  FrontendOriginAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-frontend'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+  FrontendDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        HttpVersion: http2
+        Origins:
+          - Id: frontend
+            DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            S3OriginConfig: {OriginAccessIdentity: ''}
+            OriginAccessControlId: !Ref FrontendOriginAccess
+        DefaultCacheBehavior:
+          TargetOriginId: frontend
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          ForwardedValues: {QueryString: false, Cookies: {Forward: none}}
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            Resource: !Sub '${FrontendBucket.Arn}/*'
+            Condition: {StringEquals: {'AWS:SourceArn': !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${FrontendDistribution}'}}
+Conditions:
+  HasBucketName: !Not [!Equals [!Ref FrontendBucketName, '']]
+  HasBedrockModelArn: !Not [!Equals [!Ref BedrockModelArn, '']]
+Outputs:
+  ApiUrl:
+    Description: API Gateway base URL
+    Value: !Sub 'https://${CampusCareApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/prod'
+  FrontendUrl:
+    Description: HTTPS frontend URL
+    Value: !Sub 'https://${FrontendDistribution.DomainName}'
+  FrontendBucket:
+    Value: !Ref FrontendBucket
+  DistributionId:
+    Value: !Ref FrontendDistribution
